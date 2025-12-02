@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Panel de Reservas | Club Padel Quimey</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+    header {
+      background: #111;
+      color: #00ff88;
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px 18px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    label {
+      font-size: 14px;
+      display: block;
+      margin-top: 8px;
+    }
+    input[type="date"],
+    input[type="time"] {
+      margin-top: 4px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      width: 180px;
+    }
+    .helper {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    th {
+      background: #111;
+      color: #00ff88;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    td:first-child, th:first-child {
+      text-align: left;
+      padding-left: 6px;
+    }
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-reserve {
+      background: #00b873;
+      color: #fff;
+      margin-top: 4px;
+    }
+    .btn-release {
+      background: #ff4b4b;
+      color: #fff;
+      margin-top: 4px;
+    }
+    .btn-status {
+      background: #eee;
+      color: #333;
+      margin-top: 2px;
+      font-size: 11px;
+      padding: 3px 6px;
+    }
+    .btn-export {
+      background: #111;
+      color: #00ff88;
+      margin-right: 6px;
+      margin-top: 8px;
+    }
+    .btn-ticket {
+      background: #0077cc;
+      color: #fff;
+      margin-top: 4px;
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+    .slot-free {
+      background: #ffffff;
+    }
+    .slot-reserved {
+      background: #00ff8844;
+    }
+    .slot-type-normal {
+      color: #333;
+    }
+    .slot-type-prime {
+      color: #b30000;
+      font-weight: 600;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .status-paid {
+      background: #00b873;
+      color: #fff;
+    }
+    .status-pending {
+      background: #ffb84b;
+      color: #442200;
+    }
+    .summary-list {
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .summary-item {
+      padding: 4px 0;
+      border-bottom: 1px dashed #ddd;
+    }
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+    .summary-total {
+      margin-top: 6px;
+      font-weight: 700;
+    }
+    .summary-total span {
+      display: block;
+    }
+
+    /* ---------- Ticket overlay ---------- */
+    .ticket-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .ticket-container {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 90%;
+      padding: 16px 18px 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      font-size: 14px;
+    }
+    .ticket-header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .ticket-header h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #111;
+    }
+    .ticket-header span {
+      font-size: 12px;
+      color: #00b873;
+    }
+    .ticket-body {
+      border-top: 1px dashed #ddd;
+      border-bottom: 1px dashed #ddd;
+      padding: 10px 0;
+      margin: 8px 0;
+    }
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 3px 0;
+    }
+    .ticket-row span:first-child {
+      font-weight: 600;
+    }
+    .ticket-footer {
+      font-size: 12px;
+      color: #555;
+      margin-top: 6px;
+    }
+    .ticket-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-ticket-action {
+      background: #111;
+      color: #00ff88;
+      border-radius: 999px;
+      border: none;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+    .btn-ticket-close {
+      background: #eee;
+      color: #333;
+    }
+
+    /* ---------- Print: solo imprime el ticket ---------- */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #ticketPrintWrapper, #ticketPrintWrapper * {
+        visibility: visible !important;
+      }
+      #ticketPrintWrapper {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 900px) {
+      table {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>Panel de Reservas | Club Padel Quimey</header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Configuración del día</h2>
+
+      <label>
+        Fecha
+        <input type="date" id="dateInput" />
+      </label>
+
+      <label>
+        Inicio de jornada
+        <input type="time" id="startHourInput" value="10:00" />
+      </label>
+
+      <label>
+        Término de jornada
+        <input type="time" id="endHourInput" value="23:30" />
+      </label>
+
+      <div class="helper">
+        - 3 canchas disponibles<br>
+        - Bloques de <strong>90 minutos</strong> que comienzan cada <strong>30 minutos</strong> (ej: 08:00, 08:30, 09:00…)<br>
+        - Horario normal: reservas que <strong>comienzan antes de las 18:00</strong> → <strong>$10.000</strong><br>
+        - Horario prime: reservas que <strong>comienzan desde las 18:00</strong> → <strong>$15.000</strong><br>
+        - Cada reserva guarda: nombre, teléfono, estado de pago (pagado / pendiente) y puede generar un ticket.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Agenda de reservas</h2>
+      <div id="schedule"></div>
+    </div>
+
+    <div class="card">
+      <h2>Resumen del día y exportaciones</h2>
+      <div class="helper">
+        Exporta tus reservas para control de ingresos:
+      </div>
+      <button class="btn-export" type="button" onclick="exportReservations('day')">📅 Exportar Excel del día</button>
+      <button class="btn-export" type="button" onclick="exportReservations('week')">📆 Exportar Excel de la semana</button>
+      <button class="btn-export" type="button" onclick="exportReservations('month')">🗓 Exportar Excel del mes</button>
+
+      <div id="summary"></div>
+    </div>
+  </div>
+
+  <!-- Overlay de ticket -->
+  <div id="ticketOverlay" class="ticket-overlay">
+    <div id="ticketPrintWrapper" class="ticket-container">
+      <div class="ticket-header">
+        <h3>Club Padel Quimey</h3>
+        <span>Ticket de Reserva</span>
+      </div>
+      <div id="ticketContent" class="ticket-body">
+        <!-- Se rellena dinámicamente -->
+      </div>
+      <div class="ticket-footer" id="ticketFooter">
+        Gracias por reservar con Quimey 💚<br>
+        Te esperamos 10-15 minutos antes del inicio.
+      </div>
+      <div class="ticket-actions">
+        <button class="btn-ticket-action" type="button" onclick="copyTicket()">
+          Copiar para WhatsApp
+        </button>
+        <button class="btn-ticket-action" type="button" onclick="printTicket()">
+          Imprimir / Guardar PDF
+        </button>
+        <button class="btn-ticket-action btn-ticket-close" type="button" onclick="closeTicket()">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- CONFIGURACIÓN ----------
+    const NORMAL_PRICE = 10000;
+    const PRIME_PRICE = 15000;
+    const PRIME_START_HOUR = 18; // >= 18:00 es prime
+    const SLOT_STEP_MINUTES = 30; // inicio cada 30 min
+    const BLOCK_MINUTES = 90;     // duración de la reserva
+    const STORAGE_KEY = "quimey_reservas_v3";
+    const FILE_PREFIX = "Quimey_Reservas";
+
+    let slots = []; // se regenera según jornada
+    let currentTicketText = ""; // texto para copiar a WhatsApp
+    let currentTicketHTML = ""; // contenido HTML del ticket (si quieres extender después)
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMinutes) {
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function formatDateHuman(dateStr) {
+      const [y, m, d] = dateStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    // Genera slots cada SLOT_STEP_MINUTES con bloques de BLOCK_MINUTES
+    function generateSlots(startHHMM, endHHMM) {
+      const startMin = timeToMinutes(startHHMM);
+      const endMin = timeToMinutes(endHHMM);
+      if (isNaN(startMin) || isNaN(endMin) || endMin < startMin) return [];
+
+      const arr = [];
+      let current = startMin;
+      while (current <= endMin) {
+        const startStr = minutesToTime(current);
+        const endMinutes = current + BLOCK_MINUTES;
+        const endStr = minutesToTime(endMinutes);
+        const hour = Math.floor(current / 60);
+        const type = (hour >= PRIME_START_HOUR) ? "prime" : "normal";
+        const price = (type === "prime") ? PRIME_PRICE : NORMAL_PRICE;
+        arr.push({ start: startStr, end: endStr, type, price });
+        current += SLOT_STEP_MINUTES;
+      }
+      return arr;
+    }
+
+    // Para exportar o resumen: construir info a partir de la hora de inicio
+    function getSlotInfoByStart(startTime) {
+      const startMin = timeToMinutes(startTime);
+      const endMin = startMin + BLOCK_MINUTES;
+      const endStr = minutesToTime(endMin);
+      const hour = Math.floor(startMin / 60);
+      const type = (hour >= PRIME_START_HOUR) ? "prime" : "normal";
+      const price = type === "prime" ? PRIME_PRICE : NORMAL_PRICE;
+      return {
+        start: startTime,
+        end: endStr,
+        type: type === "prime" ? "Prime" : "Normal",
+        price
+      };
+    }
+
+    // ---------- STORAGE ----------
+    function loadReservations() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        return JSON.parse(raw);
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveReservations(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getDayData(dateStr) {
+      const all = loadReservations();
+      if (!all[dateStr]) {
+        all[dateStr] = {
+          "1": {},
+          "2": {},
+          "3": {}
+        };
+        saveReservations(all);
+      }
+      return all[dateStr];
+    }
+
+    function setDayData(dateStr, dayData) {
+      const all = loadReservations();
+      all[dateStr] = dayData;
+      saveReservations(all);
+    }
+
+    // ---------- RENDER PRINCIPAL ----------
+    const dateInput = document.getElementById("dateInput");
+    const startHourInput = document.getElementById("startHourInput");
+    const endHourInput = document.getElementById("endHourInput");
+    const scheduleDiv = document.getElementById("schedule");
+    const summaryDiv = document.getElementById("summary");
+
+    function regenerateSlotsAndRender() {
+      const startHHMM = startHourInput.value || "10:00";
+      const endHHMM = endHourInput.value || "23:30";
+      slots = generateSlots(startHHMM, endHHMM);
+      renderAll();
+    }
+
+    // Fecha por defecto: hoy
+    (function init() {
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = String(today.getMonth() + 1).padStart(2,"0");
+      const d = String(today.getDate()).padStart(2,"0");
+      dateInput.value = `${y}-${m}-${d}`;
+      slots = generateSlots(startHourInput.value, endHourInput.value);
+      renderAll();
+    })();
+
+    dateInput.addEventListener("change", renderAll);
+    startHourInput.addEventListener("change", regenerateSlotsAndRender);
+    endHourInput.addEventListener("change", regenerateSlotsAndRender);
+
+    function renderAll() {
+      const dateStr = dateInput.value;
+      if (!dateStr) return;
+      const dayData = getDayData(dateStr);
+      renderSchedule(dayData);
+      renderSummary(dayData);
+    }
+
+    function renderSchedule(dayData) {
+      if (!slots.length) {
+        scheduleDiv.innerHTML = `<div class="helper">Ajusta el inicio y término de jornada para ver los bloques de reserva.</div>`;
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Horario</th>
+              <th>Cancha 1</th>
+              <th>Cancha 2</th>
+              <th>Cancha 3</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      slots.forEach(slot => {
+        html += `<tr>`;
+        html += `<td>
+          ${slot.start} - ${slot.end}<br>
+          <span class="${slot.type === "prime" ? "slot-type-prime" : "slot-type-normal"}">
+            ${slot.type === "prime" ? "Prime" : "Normal"} – $${slot.price.toLocaleString("es-CL")}
+          </span>
+        </td>`;
+
+        for (let court = 1; court <= 3; court++) {
+          const courtStr = String(court);
+          const key = slot.start;
+          const reserva = dayData[courtStr][key];
+          const reserved = !!reserva;
+          const tdClass = reserved ? "slot-reserved" : "slot-free";
+
+          let label = `<span style="font-size:11px;color:#666;">Disponible</span>`;
+          let statusHtml = "";
+          if (reserved) {
+            const status = reserva.status || "Pendiente";
+            const statusClass = status === "Pagado" ? "status-paid" : "status-pending";
+            label = `<strong>${reserva.name}</strong><br><span style="font-size:11px;">${reserva.phone || ""}</span>`;
+            statusHtml = `<div class="status-pill ${statusClass}">${status}</div>`;
+          }
+
+          const btnClass = reserved ? "btn-release" : "btn-reserve";
+          const btnText = reserved ? "Liberar" : "Reservar";
+
+          html += `
+            <td class="${tdClass}">
+              ${label}<br>
+              ${statusHtml}
+              <br>
+              <button
+                class="${btnClass}"
+                type="button"
+                onclick="toggleReservation('${courtStr}','${slot.start}')"
+              >
+                ${btnText}
+              </button>
+              ${reserved ? `
+                <br>
+                <button
+                  class="btn-status"
+                  type="button"
+                  onclick="toggleStatus('${courtStr}','${slot.start}')"
+                >
+                  Cambiar estado
+                </button>
+                <br>
+                <button
+                  class="btn-ticket"
+                  type="button"
+                  onclick="openTicket('${courtStr}','${slot.start}')"
+                >
+                  Ticket
+                </button>
+              ` : ""}
+            </td>
+          `;
+        }
+
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table>`;
+      scheduleDiv.innerHTML = html;
+    }
+
+    function renderSummary(dayData) {
+      let items = [];
+      let totalGeneral = 0;
+      let totalPagado = 0;
+      let totalPendiente = 0;
+
+      for (let court = 1; court <= 3; court++) {
+        const courtStr = String(court);
+        const courtData = dayData[courtStr];
+        for (const startTime in courtData) {
+          const r = courtData[startTime];
+          const slotInfo = getSlotInfoByStart(startTime);
+          const status = r.status || "Pendiente";
+          items.push({
+            court,
+            start: slotInfo.start,
+            end: slotInfo.end,
+            name: r.name,
+            phone: r.phone,
+            status,
+            type: slotInfo.type,
+            price: slotInfo.price
+          });
+          totalGeneral += slotInfo.price;
+          if (status === "Pagado") {
+            totalPagado += slotInfo.price;
+          } else {
+            totalPendiente += slotInfo.price;
+          }
+        }
+      }
+
+      if (!items.length) {
+        summaryDiv.innerHTML = `<div class="helper">No hay reservas para esta fecha.</div>`;
+        return;
+      }
+
+      items.sort((a,b) => {
+        if (a.court !== b.court) return a.court - b.court;
+        if (a.start < b.start) return -1;
+        if (a.start > b.start) return 1;
+        return 0;
+      });
+
+      let html = `<div class="summary-list">`;
+      items.forEach(item => {
+        html += `
+          <div class="summary-item">
+            <strong>Cancha ${item.court}</strong> – ${item.start} a ${item.end}
+            | ${item.type} – $${item.price.toLocaleString("es-CL")}<br>
+            ${item.name}
+            <span style="font-size:11px;color:#666;">(${item.phone || "sin teléfono"})</span>
+            <span class="status-pill ${item.status === "Pagado" ? "status-paid" : "status-pending"}">
+              ${item.status}
+            </span>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      html += `
+        <div class="summary-total">
+          <span>Total del día (todas las reservas): $${totalGeneral.toLocaleString("es-CL")}</span>
+          <span>Total PAGADO: $${totalPagado.toLocaleString("es-CL")}</span>
+          <span>Total PENDIENTE: $${totalPendiente.toLocaleString("es-CL")}</span>
+        </div>
+      `;
+
+      summaryDiv.innerHTML = html;
+    }
+
+    // ---------- RESERVAR / LIBERAR / ESTADO ----------
+    function toggleReservation(courtStr, startTime) {
+      const dateStr = dateInput.value;
+      if (!dateStr) return;
+
+      const dayData = getDayData(dateStr);
+      const current = dayData[courtStr][startTime];
+
+      if (current) {
+        const conf = confirm(`¿Liberar la reserva de ${current.name} en Cancha ${courtStr} a las ${startTime}?`);
+        if (!conf) return;
+        delete dayData[courtStr][startTime];
+      } else {
+        const name = prompt("Nombre de la persona que reserva:");
+        if (!name || !name.trim()) return;
+        const phone = prompt("Teléfono (opcional):") || "";
+        let status = prompt("Estado de pago: escribe 'P' para Pagado o 'PE' para Pendiente (por defecto Pendiente):", "PE");
+        status = (status || "").trim().toUpperCase();
+        let finalStatus = "Pendiente";
+        if (status === "P") finalStatus = "Pagado";
+
+        dayData[courtStr][startTime] = {
+          name: name.trim(),
+          phone: phone.trim(),
+          status: finalStatus
+        };
+      }
+
+      setDayData(dateStr, dayData);
+      renderSchedule(dayData);
+      renderSummary(dayData);
+    }
+    window.toggleReservation = toggleReservation;
+
+    function toggleStatus(courtStr, startTime) {
+      const dateStr = dateInput.value;
+      if (!dateStr) return;
+      const dayData = getDayData(dateStr);
+      const current = dayData[courtStr][startTime];
+      if (!current) return;
+
+      const newStatus = current.status === "Pagado" ? "Pendiente" : "Pagado";
+      dayData[courtStr][startTime].status = newStatus;
+      setDayData(dateStr, dayData);
+      renderSchedule(dayData);
+      renderSummary(dayData);
+    }
+    window.toggleStatus = toggleStatus;
+
+    // ---------- TICKET ----------
+    function openTicket(courtStr, startTime) {
+      const dateStr = dateInput.value;
+      if (!dateStr) return;
+      const dayData = getDayData(dateStr);
+      const reserva = dayData[courtStr][startTime];
+      if (!reserva) {
+        alert("No hay reserva en ese horario.");
+        return;
+      }
+
+      const slotInfo = getSlotInfoByStart(startTime);
+      const humanDate = formatDateHuman(dateStr);
+      const status = reserva.status || "Pendiente";
+      const price = slotInfo.price;
+      const code = generateTicketCode(dateStr, courtStr, startTime);
+
+      const ticketHtml = `
+        <div class="ticket-row">
+          <span>Código:</span><span>${code}</span>
+        </div>
+        <div class="ticket-row">
+          <span>Fecha:</span><span>${humanDate}</span>
+        </div>
+        <div class="ticket-row">
+          <span>Horario:</span><span>${slotInfo.start} - ${slotInfo.end}</span>
+        </div>
+        <div class="ticket-row">
+          <span>Cancha:</span><span>${courtStr}</span>
+        </div>
+        <div class="ticket-row">
+          <span>Cliente:</span><span>${reserva.name}</span>
+        </div>
+        <div class="ticket-row">
+          <span>Teléfono:</span><span>${reserva.phone || "No registrado"}</span>
+        </div>
+        <div class="ticket-row">
+          <span>Estado:</span><span>${status}</span>
+        </div>
+        <div class="ticket-row">
+          <span>Monto:</span><span>$${price.toLocaleString("es-CL")}</span>
+        </div>
+        <div class="ticket-row">
+          <span>Tipo horario:</span><span>${slotInfo.type}</span>
+        </div>
+      `;
+
+      const ticketContentDiv = document.getElementById("ticketContent");
+      ticketContentDiv.innerHTML = ticketHtml;
+      currentTicketHTML = ticketHtml;
+
+      // Texto para WhatsApp
+      currentTicketText =
+`🎾 *Reserva Club Padel Quimey* 🎾
+
+📅 Fecha: ${humanDate}
+🕓 Horario: ${slotInfo.start} - ${slotInfo.end}
+🏟 Cancha: ${courtStr}
+👤 Cliente: ${reserva.name}
+📞 Teléfono: ${reserva.phone || "No registrado"}
+💰 Monto: $${price.toLocaleString("es-CL")}
+📌 Estado: ${status}
+🔐 Código de reserva: ${code}
+
+Gracias por reservar con Quimey 💚
+Te esperamos 10-15 minutos antes del inicio.`;
+
+      document.getElementById("ticketOverlay").style.display = "flex";
+    }
+    window.openTicket = openTicket;
+
+    function generateTicketCode(dateStr, courtStr, startTime) {
+      // Formato simple: RQ-YYYYMMDD-Ccancha-HHMM
+      const compactDate = dateStr.replace(/-/g, "");
+      const compactTime = startTime.replace(":", "");
+      return `RQ-${compactDate}-C${courtStr}-${compactTime}`;
+    }
+
+    function closeTicket() {
+      document.getElementById("ticketOverlay").style.display = "none";
+    }
+    window.closeTicket = closeTicket;
+
+    function copyTicket() {
+      if (!currentTicketText) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentTicketText)
+          .then(() => alert("Ticket copiado. Ahora pégalo en WhatsApp."))
+          .catch(() => fallbackCopyText(currentTicketText));
+      } else {
+        fallbackCopyText(currentTicketText);
+      }
+    }
+    window.copyTicket = copyTicket;
+
+    function fallbackCopyText(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        alert("Ticket copiado. Ahora pégalo en WhatsApp.");
+      } catch (e) {
+        alert("No se pudo copiar automáticamente. Selecciona y copia el texto manualmente.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function printTicket() {
+      window.print();
+    }
+    window.printTicket = printTicket;
+
+    // ---------- EXPORTAR A CSV (EXCEL) ----------
+    function exportReservations(range) {
+      const selectedDate = dateInput.value;
+      if (!selectedDate) {
+        alert("Primero selecciona una fecha.");
+        return;
+      }
+
+      const all = loadReservations();
+      if (!Object.keys(all).length) {
+        alert("No hay reservas registradas.");
+        return;
+      }
+
+      const start = new Date(selectedDate);
+      let startDate, endDate;
+
+      if (range === "day") {
+        startDate = new Date(start);
+        endDate = new Date(start);
+      } else if (range === "week") {
+        // semana lunes a domingo
+        const day = start.getDay(); // 0=domingo
+        const diffToMonday = (day === 0 ? -6 : 1 - day);
+        startDate = new Date(start);
+        startDate.setDate(start.getDate() + diffToMonday);
+        endDate = new Date(startDate);
+        endDate.setDate(startDate.getDate() + 6);
+      } else if (range === "month") {
+        startDate = new Date(start.getFullYear(), start.getMonth(), 1);
+        endDate = new Date(start.getFullYear(), start.getMonth() + 1, 0);
+      } else {
+        return;
+      }
+
+      function formatDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2,"0");
+        const day = String(d.getDate()).padStart(2,"0");
+        return `${y}-${m}-${day}`;
+      }
+
+      const rows = [];
+      let totalGeneral = 0;
+      let totalPagado = 0;
+      let totalPendiente = 0;
+
+      let cur = new Date(startDate);
+      while (cur <= endDate) {
+        const ds = formatDate(cur);
+        const dayData = all[ds];
+        if (dayData) {
+          for (let court = 1; court <= 3; court++) {
+            const courtStr = String(court);
+            const courtData = dayData[courtStr] || {};
+            for (const startTime in courtData) {
+              const r = courtData[startTime];
+              const slotInfo = getSlotInfoByStart(startTime);
+              const status = r.status || "Pendiente";
+              rows.push({
+                fecha: ds,
+                cancha: court,
+                inicio: slotInfo.start,
+                termino: slotInfo.end,
+                tipo: slotInfo.type,
+                cliente: r.name,
+                telefono: r.phone || "",
+                estado: status,
+                precio: slotInfo.price
+              });
+              totalGeneral += slotInfo.price;
+              if (status === "Pagado") {
+                totalPagado += slotInfo.price;
+              } else {
+                totalPendiente += slotInfo.price;
+              }
+            }
+          }
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      if (!rows.length) {
+        alert("No hay reservas en el rango seleccionado.");
+        return;
+      }
+
+      let csv = "Fecha;Cancha;Inicio;Termino;Tipo;Cliente;Telefono;Estado;Precio\n";
+      rows.forEach(r => {
+        csv += `${r.fecha};${r.cancha};${r.inicio};${r.termino};${r.tipo};${r.cliente.replace(/;/g, ",")};${(r.telefono || "").replace(/;/g, ",")};${r.estado};${r.precio}\n`;
+      });
+
+      // Totales al final del archivo
+      csv += `TOTAL_GENERAL;;;;;;;${totalGeneral}\n`;
+      csv += `TOTAL_PAGADO;;;;;;;${totalPagado}\n`;
+      csv += `TOTAL_PENDIENTE;;;;;;;${totalPendiente}\n`;
+
+      const fileName = `${FILE_PREFIX}_${range}_${selectedDate}.csv`;
+      downloadCSV(fileName, csv);
+    }
+    window.exportReservations = exportReservations;
+
+    function downloadCSV(filename, csvContent) {
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
